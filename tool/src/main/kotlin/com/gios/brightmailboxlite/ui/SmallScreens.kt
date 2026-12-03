@@ -19,15 +19,27 @@ import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightThemeTokens
 import com.thelightphone.sdk.ui.gridUnitsAsDp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * One value from Light's keyboard: the system keyboard where LightOS has one, the SDK's
  * built-in one otherwise. [onText] gets the trimmed text; backing out calls nothing.
+ *
+ * The SDK can hand the result over while its own keyboard screen is still on top, where a
+ * navigateTo or goBack would be taken by that screen's closing. So the result is acted on
+ * one turn of the main loop later, once that screen is gone.
  */
 fun SimpleLightScreen<*>.enterText(title: String, initial: String, onText: (String) -> Unit) =
     editText(title = title, text = initial, singleLine = true, autoCapitalize = false, submitLabel = "DONE") { result ->
-        if (result is LightTextEditResult.Submitted) onText(result.text.trim())
+        if (result is LightTextEditResult.Submitted) afterKeyboard { onText(result.text.trim()) }
     }
+
+/** Runs [block] on the next turn of the main loop. */
+private fun afterKeyboard(block: () -> Unit) {
+    CoroutineScope(Dispatchers.Main).launch { block() }
+}
 
 /** The SDK's QR scanner. Returns the decoded text. */
 class ScanScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<String>(sealedActivity) {
