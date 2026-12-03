@@ -50,7 +50,7 @@ class AddAccountScreen(sealedActivity: SealedLightActivity, private val gmail: B
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean = wheel.handle(keyCode, event)
 
     private fun edit(title: String, value: String, set: (String) -> Unit) {
-        navigateTo({ EditorScreen(it, title, value) }) { set(it) }
+        enterText(title, value) { set(it) }
     }
 
     @Composable
