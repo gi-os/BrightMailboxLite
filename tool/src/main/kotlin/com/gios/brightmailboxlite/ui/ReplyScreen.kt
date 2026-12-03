@@ -89,7 +89,7 @@ class ReplyScreen(sealedActivity: SealedLightActivity, private val key: String) 
                     onSubmit = { text -> send(text.toString(), to) },
                     onBack = ::back,
                     modifier = Modifier.background(LightThemeTokens.colors.background),
-                    initialCaps = true,
+                    autoCapitalize = true,
                 )
             }
         }
